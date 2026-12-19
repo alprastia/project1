@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surat & Kenangan • Anggraita Lidianarulita ke-23</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Playfair Display, Poppins, Caveat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF6F0',
+                        ink: '#3A322C',
+                        inkLight: '#6E6157',
+                        roseDust: '#D98A8C',
+                        roseSoft: '#F5E1E2',
+                        terracotta: '#C66D5E',
+                        sage: '#7E967E',
+                        sageSoft: '#E5ECE5',
+                        goldSoft: '#C9A96E',
+                        paper: '#FFFFFF',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Poppins"', 'sans-serif'],
+                        hand: ['"Caveat"', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Halaman ke-3 bebas di-scroll vertikal */
+        body {
+            background-color: #FAF6F0;
+            color: #3A322C;
+            background-image:
+                radial-gradient(#E6DDD1 0.8px, transparent 0.8px),
+                radial-gradient(#E6DDD1 0.8px, #FAF6F0 0.8px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* Amplop Interaktif & Kartu Surat */
+        .envelope-wrapper { perspective: 1000px; }
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s;
+            z-index: 30;
+        }
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 10;
+        }
+        .envelope-seal {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .envelope-open .envelope-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.4);
+            pointer-events: none;
+        }
+        .letter-card {
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+        }
+        .envelope-open + .letter-card {
+            opacity: 1;
+            max-height: 5000px;
+            margin-top: 1.5rem;
+            padding: 1.75rem;
+        }
+
+        /* Polaroid, Flip Card & Voucher */
+        .polaroid {
+            background: #FFFFFF;
+            padding: 12px 12px 24px 12px;
+            box-shadow: 0 10px 25px -5px rgba(58, 50, 44, 0.09), 0 4px 10px -2px rgba(58, 50, 44, 0.04);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.03) translateY(-4px) !important;
+            box-shadow: 0 18px 32px -8px rgba(58, 50, 44, 0.14);
+            z-index: 20;
+        }
+        .washi-tape {
+            background: rgba(217, 138, 140, 0.48);
+            backdrop-filter: blur(2px);
+        }
+        .washi-tape-sage {
+            background: rgba(126, 150, 126, 0.48);
+        }
+
+        .flip-card { perspective: 1000px; }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.is-flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-card-back { transform: rotateY(180deg); }
+
+        .voucher-notch { position: relative; }
+        .voucher-notch::before, .voucher-notch::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 20px;
+            height: 20px;
+            background-color: #FAF6F0;
+            border-radius: 50%;
+            transform: translateY(-50%);
+        }
+        .voucher-notch::before { left: -10px; }
+        .voucher-notch::after { right: -10px; }
+
+        .type-cursor::after {
+            content: '|';
+            animation: blink 0.85s infinite;
+            color: #C66D5E;
+            margin-left: 2px;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-roseSoft selection:text-ink min-h-screen">
+
+    <!-- Canvas Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Pemutar Lagu Latar -->
+    <audio id="bg-music" loop preload="auto"></audio>
+
+    <!-- Sticky Header Navigasi -->
+    <header class="sticky top-0 z-40 bg-cream/85 backdrop-blur-md border-b border-goldSoft/20">
+        <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <a href="buket.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-roseDust/25 text-xs font-medium text-ink hover:bg-roseSoft/50 transition active:scale-95">
+                <span>←</span>
+                <span>Lihat Buket Lagi</span>
+            </a>
+            <button onclick="toggleMusic()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-sage/30 text-xs font-medium text-ink hover:bg-sageSoft/60 transition active:scale-95">
+                <span id="music-icon" class="w-4 h-4 rounded-full bg-roseSoft flex items-center justify-center text-roseDust">
+                    <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+                <span id="music-label">Putar Musik</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Konten Utama (Dapat di-scroll dengan nyaman) -->
+    <main class="max-w-lg mx-auto px-5 py-8 space-y-16">
+        <!-- Hero -->
+        <section class="text-center space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sageSoft text-inkLight text-[11px] font-medium">
+                <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
+                <span>20 Desember 2026</span>
+            </div>
+
+            <div class="space-y-2">
+                <p class="font-hand text-2xl sm:text-3xl text-roseDust">Selamat ulang tahun yang ke-23</p>
+                <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-tight">
+                    Anggraita Lidianarulita
+                </h1>
+                <p class="text-xs sm:text-sm text-inkLight leading-relaxed max-w-sm mx-auto">
+                    Ada amplop kecil, kenangan polaroid, dan beberapa voucher spesial yang aku siapin khusus buat kamu.
+                </p>
+            </div>
+        </section>
+
+        <!-- Amplop Surat Interaktif -->
+        <section class="space-y-5">
+            <div class="text-center space-y-1">
+                <p class="font-hand text-2xl text-sage">Surat untukmu</p>
+                <h2 class="font-serif text-2xl font-semibold">Buka Amplop Ini</h2>
+                <p id="envelope-hint" class="text-xs text-inkLight">Ketuk segel hati di tengah amplop untuk membaca suratnya</p>
+            </div>
+
+            <div class="envelope-wrapper max-w-sm mx-auto">
+                <div id="envelope" onclick="openEnvelope()" class="relative mx-auto w-full aspect-[16/10] bg-[#EFE4D7] rounded-2xl shadow-lg cursor-pointer select-none overflow-hidden border border-[#E0CEB9] group active:scale-[0.98] transition-transform">
+                    <svg class="absolute inset-0 w-full h-full z-20 pointer-events-none" viewBox="0 0 320 200" preserveAspectRatio="none">
+                        <polygon points="0,0 160,115 0,200" fill="#F6EDE2"/>
+                        <polygon points="320,0 160,115 320,200" fill="#EFE3D4"/>
+                        <polygon points="0,200 160,95 320,200" fill="#FAF4EC"/>
+                    </svg>
+                    <div class="envelope-flap absolute top-0 left-0 w-full h-[60%] origin-top">
+                        <svg class="w-full h-full drop-shadow-sm" viewBox="0 0 320 120" preserveAspectRatio="none">
+                            <polygon points="0,0 320,0 160,115" fill="#E6D5C1"/>
+                        </svg>
+                    </div>
+                    <!-- Segel Hati -->
+                    <div class="envelope-seal absolute top-[54%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-roseDust to-terracotta shadow-md flex items-center justify-center border-2 border-goldSoft/80 group-hover:scale-105 transition">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div id="letter-card" class="letter-card bg-paper rounded-2xl shadow-md border border-goldSoft/25 text-left">
+                    <div class="flex items-center justify-between border-b border-cream pb-3 mb-4">
+                        <span class="font-hand text-xl text-terracotta">20 Desember 2026</span>
+                        <span class="text-[11px] font-medium text-sage">Untuk Anggraita</span>
+                    </div>
+                    <p id="typewriter-text" class="text-sm leading-7 text-ink whitespace-pre-line min-h-[170px] type-cursor"></p>
+                    <div class="pt-5 text-right">
+                        <p class="font-hand text-2xl text-ink">Dengan segala doa baik dan kasih yang tak selalu pandai terucap.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Galeri Polaroid -->
+        <section class="space-y-5">
+            <div class="text-center space-y-1">
+                <p class="font-hand text-2xl text-roseDust">Kenangan kita</p>
+                <h2 class="font-serif text-2xl font-semibold">Galeri Polaroid</h2>
+                <p class="text-xs text-inkLight">Tap foto untuk membaca cerita singkat di baliknya</p>
+            </div>
+            <div id="polaroid-grid" class="grid grid-cols-2 gap-4 sm:gap-5 pt-2"></div>
+        </section>
+
+        <!-- 3 Hal yang Aku Suka (Flip Card 3D) -->
+        <section class="space-y-5">
+            <div class="text-center space-y-1">
+                <p class="font-hand text-2xl text-sage">Dari hati</p>
+                <h2 class="font-serif text-2xl font-semibold">3 Hal yang Aku Suka dari Kamu</h2>
+                <p class="text-xs text-inkLight">Sentuh kartu untuk membaliknya</p>
+            </div>
+            <div id="flip-card-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- Voucher Hadiah Spesial -->
+        <section class="space-y-5">
+            <div class="text-center space-y-1">
+                <p class="font-hand text-2xl text-terracotta">Hadiah kecil untukmu</p>
+                <h2 class="font-serif text-2xl font-semibold">Satu Tiket Spesial</h2>
+                <p class="text-xs text-inkLight">Simpan dan klaim kapan saja kamu mau</p>
+            </div>
+            <div id="voucher-list" class="max-w-md mx-auto"></div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center pt-6 pb-10 space-y-3 border-t border-goldSoft/20">
+            <p class="font-serif italic text-xs sm:text-sm text-inkLight">
+                Dibuat khusus untuk ulang tahun ke-23 Anggraita Lidianarulita • 20 Desember 2026
+            </p>
+            <button onclick="launchConfetti()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-roseDust/30 text-xs font-medium text-ink hover:bg-roseSoft/50 transition active:scale-95 shadow-sm">
+                🎉 Tabur Confetti Lagi
+            </button>
+        </footer>
+    </main>
+
+    <!-- Modal Cerita Polaroid -->
+    <div id="polaroid-modal" onclick="closePolaroidModal(event)" class="fixed inset-0 z-50 bg-ink/45 backdrop-blur-sm hidden items-center justify-center p-5">
+        <div class="bg-paper rounded-2xl max-w-xs w-full p-5 shadow-2xl border border-goldSoft/30 space-y-3" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <span id="modal-date" class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Kenangan</span>
+                <button onclick="closePolaroidModal()" class="w-7 h-7 rounded-full bg-cream flex items-center justify-center text-inkLight hover:text-ink text-xs">✕</button>
+            </div>
+            <h3 id="modal-title" class="font-serif text-xl font-semibold text-ink">Judul</h3>
+            <p id="modal-caption" class="text-xs sm:text-sm text-inkLight leading-relaxed">Cerita</p>
+        </div>
+    </div>
+
+    <!-- Modal Foto Voucher -->
+    <div id="voucher-modal" onclick="closeVoucherModal(event)" class="fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm hidden items-center justify-center p-5">
+        <div class="bg-paper rounded-2xl max-w-xs w-full p-4 shadow-2xl border border-goldSoft/35 space-y-3" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <span id="v-modal-tag" class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Voucher Terklaim</span>
+                <button onclick="closeVoucherModal()" class="w-7 h-7 rounded-full bg-cream flex items-center justify-center text-inkLight hover:text-ink text-xs">✕</button>
+            </div>
+            <div class="overflow-hidden rounded-xl border border-goldSoft/25 bg-cream">
+                <img id="v-modal-img" src="" alt="Foto Voucher" class="w-full aspect-[4/3] object-cover">
+            </div>
+            <div class="space-y-1 text-center pt-1">
+                <h3 id="v-modal-title" class="font-serif text-lg font-semibold text-ink">Judul Voucher</h3>
+                <p id="v-modal-desc" class="text-xs text-inkLight leading-relaxed">Deskripsi</p>
+            </div>
+            <div class="pt-1">
+                <button onclick="closeVoucherModal()" class="w-full py-2 rounded-xl bg-roseDust text-white text-xs font-medium hover:bg-terracotta transition">
+                    Simpan & Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIG & SCRIPT -->
+    <script>
+        const CONFIG = {
+            // Simpan file MP3 di folder yang sama dengan ucapan.html
+            musikFile: "until-i-found-you.mp3",
+            suratUlangTahun: `Selamat bertambah usia yang ke-23, Lidia.\n\nAda banyak hal di dunia ini yang datang dan pergi tanpa sempat kita mengerti alasannya. Namun, di antara sekian banyak pertemuan yang tak pernah direncanakan, aku bersyukur semesta pernah mempertemukan langkahku denganmu.\n\nTerima kasih telah hadir dengan segala sederhana yang ternyata begitu bermakna. Jika dunia terkadang terasa terlalu riuh, semoga kamu selalu menemukan ketenangan dalam dirimu sendiri. Jika langkahmu sesekali terasa berat, semoga selalu ada alasan untuk kembali percaya bahwa hari esok menyimpan hal-hal baik yang belum sempat kamu temui.\n\nDi usia yang baru ini, aku tidak ingin mendoakanmu agar hidup selalu dipenuhi kebahagiaan, sebab aku tahu tidak semua musim akan berbunga. Namun, semoga ketika hujan datang, kamu tetap memiliki keberanian untuk berteduh dan menunggu pelangi. Semoga segala doa yang diam-diam kamu langitkan menemukan jalannya, segala lelahmu berujung pada sesuatu yang indah, dan segala hal yang sedang kamu perjuangkan kelak menjadi cerita yang membuatmu tersenyum bangga.\n\nTetaplah menjadi Anggraita yang kukenal. Dengan segala keceriaan, ketulusan, keunikan, dan hal-hal kecil yang membuatmu menjadi dirimu sendiri. Jangan pernah merasa harus menjadi orang lain hanya agar dunia berkenan menerimamu.\n\nDan apabila suatu hari nanti kamu menoleh ke belakang, semoga kamu menyadari betapa jauh dirimu telah melangkah, betapa banyak hal yang telah berhasil kamu lewati, dan betapa berharganya dirimu selama ini.\n\nSelamat bertumbuh, Lidia.\n\nSemoga usia tak sekadar menambahkan angka pada perjalananmu, tetapi juga memperkaya makna pada setiap langkahmu.`,
+            polaroids: [
+                {
+                    date: "Bab Pertama",
+                    title: "Awal Cerita",
+                    caption: "Siapa sangka, sebuah percakapan sederhana dapat menjadi permulaan dari cerita yang begitu berarti. Barangkali memang ada pertemuan yang diam-diam telah digariskan untuk menemukan jalannya sendiri.",
+                    imageUrl: "Awal Cerita.jpeg",
+                    gradient: "from-[#F5E1E2] via-[#E9C1C3] to-[#D98A8C]",
+                    rotate: "-rotate-2",
+                    tapeClass: "washi-tape"
+                },
+                {
+                    date: "Sore Santai",
+                    title: "Canda & Tawa",
+                    caption: "Di antara riuhnya canda dan pecahnya tawa, tersimpan begitu banyak kebahagiaan sederhana yang tak selalu bisa dijelaskan dengan kata-kata. Barangkali, beberapa momen memang tidak diciptakan untuk dikenang dengan sempurna, melainkan untuk dirindukan ketika waktu telah membawanya menjadi kenangan.",
+                    imageUrl: "Tawa.jpeg",
+                    gradient: "from-[#E5ECE5] via-[#C5D6C5] to-[#7E967E]",
+                    rotate: "rotate-2 mt-4",
+                    tapeClass: "washi-tape-sage"
+                },
+                {
+                    date: "Jalan-Jalan",
+                    title: "Jarak Yang Jauh",
+                    caption: "Jarak mungkin membentangkan ruang di antara dua langkah, tetapi tak selalu mampu menjauhkan dua hati yang saling ingin menemukan. Sebab, sejauh apa pun perjalanan membawa kita, ada seseorang yang tetap terasa dekat, bahkan ketika tak bisa selalu berada di sisi.",
+                    imageUrl: "rute.jpeg",
+                    gradient: "from-[#F3EAE0] via-[#E2CEB8] to-[#C66D5E]/70",
+                    rotate: "rotate-1",
+                    tapeClass: "washi-tape-sage"
+                },
+                {
+                    date: "Favoritku",
+                    title: "Senyum Terbaik",
+                    caption: "Dari sekian banyak rupa kebahagiaan yang pernah singgah, tawamu adalah salah satu yang ingin kusimpan paling lama. Sebab, ada ketulusan dalam senyummu yang mampu membuat hari biasa terasa lebih istimewa.",
+                    imageUrl: "Senyum.jpeg",
+                    gradient: "from-[#F8ECE7] via-[#ECC6B8] to-[#C9A96E]/75",
+                    rotate: "-rotate-3 mt-3",
+                    tapeClass: "washi-tape"
+                }
+            ],
+            flipCards: [
+                {
+                    num: "01",
+                    title: "Caramu Mendengarkan",
+                    text: "Selalu bikin cerita paling sederhana terasa hangat dan berharga sampai selesai.",
+                    bgBack: "bg-roseSoft border-roseDust/30",
+                    numColor: "text-roseDust"
+                },
+                {
+                    num: "02",
+                    title: "Tawamu yang Tulus",
+                    text: "Cara paling cepat bikin hari yang melelahkan langsung berubah jadi ringan.",
+                    bgBack: "bg-sageSoft border-sage/35",
+                    numColor: "text-sage"
+                },
+                {
+                    num: "03",
+                    title: "Perhatian Kecilmu",
+                    text: "Hal-hal lembut yang selalu kamu lakukan tanpa perlu diminta.",
+                    bgBack: "bg-[#F5ECE1] border-goldSoft/40",
+                    numColor: "text-terracotta"
+                }
+            ],
+            vouchers: [
+                {
+                    tag: "Golden Birthday Pass • No. 23-1220",
+                    title: "Sebebas Keinginanmu",
+                    desc: "Tak perlu merasa sungkan untuk menggunakannya. Hari ini, biarkan keinginan adek menjadi tujuan, dan biarkan mas menjadi salah satu alasan di balik senyummu.",
+                    validText: "Berlaku kapan saja • Tanpa batas waktu",
+                    imageUrl: "barcode.jpeg",
+                    btnClass: "bg-gradient-to-r from-roseDust to-terracotta hover:opacity-95"
+                }
+            ]
+        };
+
+        function initContent() {
+            const pGrid = document.getElementById("polaroid-grid");
+            pGrid.innerHTML = CONFIG.polaroids.map((item, idx) => `
+                <button onclick="openPolaroidModal(${idx})" class="polaroid relative rounded-md text-left ${item.rotate} cursor-pointer focus:outline-none">
+                    <div class="${item.tapeClass} absolute -top-2.5 left-1/2 -translate-x-1/2 w-12 h-4 rounded-sm"></div>
+                    ${item.imageUrl
+                        ? `<img src="${item.imageUrl}" alt="${item.title}" class="aspect-square w-full object-cover rounded-sm">`
+                        : `<div class="aspect-square w-full rounded-sm bg-gradient-to-br ${item.gradient} flex items-center justify-center text-white">
+                               <svg class="w-9 h-9 opacity-90" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                   <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
+                               </svg>
+                           </div>`
+                    }
+                    <p class="font-hand text-lg text-ink text-center mt-2 leading-none">${item.title}</p>
+                </button>
+            `).join("");
+
+            const fGrid = document.getElementById("flip-card-grid");
+            fGrid.innerHTML = CONFIG.flipCards.map(card => `
+                <div onclick="this.classList.toggle('is-flipped')" class="flip-card h-36 cursor-pointer select-none">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-paper rounded-2xl border border-goldSoft/25 shadow-sm flex flex-col items-center justify-center p-4 text-center">
+                            <span class="font-serif text-3xl ${card.numColor} mb-1">${card.num}</span>
+                            <span class="text-[11px] font-medium text-inkLight">Tap untuk buka</span>
+                        </div>
+                        <div class="flip-card-back ${card.bgBack} rounded-2xl border shadow-sm flex flex-col items-center justify-center p-4 text-center">
+                            <p class="font-serif font-semibold text-sm text-ink mb-1">${card.title}</p>
+                            <p class="text-[11px] text-inkLight leading-relaxed">${card.text}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+
+            const vList = document.getElementById("voucher-list");
+            vList.innerHTML = CONFIG.vouchers.map((v, idx) => `
+                <div class="voucher-notch relative bg-gradient-to-br from-paper via-[#FFFDF9] to-roseSoft/35 rounded-3xl p-6 sm:p-7 shadow-[0_14px_34px_-10px_rgba(58,50,44,0.12)] border border-goldSoft/45 overflow-hidden">
+                    <!-- Bingkai Garis Tipis Dalam -->
+                    <div class="border border-dashed border-goldSoft/45 rounded-2xl p-5 sm:p-6 text-center space-y-4">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-roseSoft/70 text-terracotta text-[10px] font-semibold uppercase tracking-[0.18em]">
+                            <span>✦</span>
+                            <span>${v.tag}</span>
+                            <span>✦</span>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink">${v.title}</h3>
+                            <p class="text-xs sm:text-sm text-inkLight leading-relaxed max-w-xs mx-auto">${v.desc}</p>
+                        </div>
+
+                        <div class="pt-3 border-t border-dashed border-goldSoft/40 flex flex-col items-center gap-3">
+                            <span class="text-[11px] font-medium text-sage">${v.validText}</span>
+                            <button onclick="claimVoucher(this, ${idx})" class="w-full sm:w-auto px-7 py-2.5 rounded-full ${v.btnClass} text-white text-xs sm:text-sm font-medium shadow-md shadow-roseDust/25 active:scale-95 transition">
+                                Klaim Hadiah Ini
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // Amplop & Typewriter
+        let envelopeOpened = false;
+        let typeIdx = 0;
+
+        function openEnvelope() {
+            if (envelopeOpened) return;
+            envelopeOpened = true;
+            document.getElementById("envelope").classList.add("envelope-open");
+            document.getElementById("envelope-hint").textContent = "Surat sudah terbuka — selamat membaca";
+            if (!isPlaying) toggleMusic(true);
+            setTimeout(() => {
+                typeWriter();
+                launchConfetti();
+            }, 450);
+        }
+
+        function typeWriter() {
+            const el = document.getElementById("typewriter-text");
+            if (typeIdx < CONFIG.suratUlangTahun.length) {
+                el.textContent += CONFIG.suratUlangTahun.charAt(typeIdx++);
+                setTimeout(typeWriter, 26);
+            } else {
+                el.classList.remove("type-cursor");
+            }
+        }
+
+        // Modal Polaroid & Klaim Voucher
+        function openPolaroidModal(index) {
+            const item = CONFIG.polaroids[index];
+            document.getElementById("modal-date").textContent = item.date;
+            document.getElementById("modal-title").textContent = item.title;
+            document.getElementById("modal-caption").textContent = item.caption;
+            const modal = document.getElementById("polaroid-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closePolaroidModal(e) {
+            if (e && e.target.id !== "polaroid-modal") return;
+            const modal = document.getElementById("polaroid-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function claimVoucher(btn, index) {
+            const voucher = CONFIG.vouchers[index];
+            if (btn.dataset.claimed !== "true") {
+                btn.dataset.claimed = "true";
+                btn.textContent = "Lihat Foto Hadiah ✓";
+                btn.className = "w-full sm:w-auto px-7 py-2.5 rounded-full bg-cream text-ink border border-goldSoft/60 text-xs sm:text-sm font-medium hover:bg-roseSoft/50 transition active:scale-95";
+            }
+            launchConfetti();
+            openVoucherModal(voucher);
+        }
+
+        function openVoucherModal(voucher) {
+            const fallbackUrl = `https://placehold.co/600x450/F5E1E2/3A322C?text=${encodeURIComponent(voucher.title)}`;
+            const imgEl = document.getElementById("v-modal-img");
+            imgEl.onerror = () => { imgEl.src = fallbackUrl; };
+            imgEl.src = voucher.imageUrl || fallbackUrl;
+
+            document.getElementById("v-modal-tag").textContent = `${voucher.tag} • Terklaim`;
+            document.getElementById("v-modal-title").textContent = voucher.title;
+            document.getElementById("v-modal-desc").textContent = voucher.desc;
+
+            const modal = document.getElementById("voucher-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeVoucherModal(e) {
+            if (e && e.target.id !== "voucher-modal") return;
+            const modal = document.getElementById("voucher-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        // Pemutar Lagu MP3 ("Until I Found You")
+        const bgMusic = document.getElementById("bg-music");
+        let isPlaying = false;
+
+        function setMusicUI(playing) {
+            const label = document.getElementById("music-label");
+            const icon = document.getElementById("music-icon");
+            isPlaying = playing;
+            if (playing) {
+                label.textContent = "Jeda Musik";
+                icon.innerHTML = `<svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+            } else {
+                label.textContent = "Putar Musik";
+                icon.innerHTML = `<svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+            }
+        }
+
+        function toggleMusic(forcePlay = false) {
+            if (!bgMusic.src) {
+                bgMusic.src = CONFIG.musikFile;
+                bgMusic.volume = 0.65;
+            }
+
+            if (forcePlay || bgMusic.paused) {
+                bgMusic.play()
+                    .then(() => setMusicUI(true))
+                    .catch(() => setMusicUI(false));
+            } else {
+                bgMusic.pause();
+                setMusicUI(false);
+            }
+        }
+
+        // Confetti Canvas
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+        let rafId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti() {
+            const colors = ["#D98A8C", "#C66D5E", "#7E967E", "#C9A96E", "#F5E1E2", "#FFFFFF"];
+            for (let i = 0; i < 65; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: -15 - Math.random() * 80,
+                    w: 6 + Math.random() * 6,
+                    h: 4 + Math.random() * 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vy: 2.5 + Math.random() * 3.2,
+                    vx: -1.5 + Math.random() * 3,
+                    angle: Math.random() * 360,
+                    spin: -4 + Math.random() * 8
+                });
+            }
+            if (!rafId) animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.y += p.vy;
+                p.x += p.vx;
+                p.angle += p.spin;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.angle * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+                if (p.y > canvas.height + 20) particles.splice(i, 1);
+            });
+            if (particles.length > 0) rafId = requestAnimationFrame(animateConfetti);
+            else { rafId = null; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+        }
+
+        window.addEventListener("load", () => {
+            initContent();
+            launchConfetti();
+        });
+    </script>
+</body>
+</html>
