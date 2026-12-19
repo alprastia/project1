@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Menuju 20 Desember 2026 • Anggraita Lidianarulita</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF6F0',
+                        ink: '#3A322C',
+                        inkLight: '#6E6157',
+                        roseDust: '#D98A8C',
+                        roseSoft: '#F5E1E2',
+                        terracotta: '#C66D5E',
+                        sage: '#7E967E',
+                        sageSoft: '#E5ECE5',
+                        goldSoft: '#C9A96E',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Poppins"', 'sans-serif'],
+                        hand: ['"Caveat"', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: #FAF6F0;
+            color: #3A322C;
+            background-image:
+                radial-gradient(#E6DDD1 0.8px, transparent 0.8px),
+                radial-gradient(#E6DDD1 0.8px, #FAF6F0 0.8px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased select-none flex items-center justify-center h-[100dvh] px-5">
+
+    <main
+        class="w-full max-w-md bg-white/85 backdrop-blur-md rounded-3xl p-7 sm:p-9 shadow-[0_20px_50px_rgba(62,49,43,0.09)] border border-goldSoft/35 text-center space-y-6">
+        <div
+            class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sageSoft text-inkLight text-[11px] font-medium tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
+            <span>20 Desember 2026 • 00:00 WIB</span>
+        </div>
+
+        <div class="space-y-2">
+            <p class="font-hand text-2xl sm:text-3xl text-roseDust">Menuju Hari Spesial</p>
+            <h1
+                class="font-serif text-xl sm:text-3xl font-bold text-ink leading-snug flex flex-nowrap items-center justify-center gap-1 whitespace-nowrap">
+                <span class="text-lg sm:text-2xl">❤️</span>
+                <span>Anggraita Lidianarulita</span>
+                <span class="text-lg sm:text-2xl">❤️</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-inkLight leading-relaxed">
+                Hitung mundur menuju ulang tahunmu yang ke-23. Tunggu sampai waktunya tiba ya!
+            </p>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2.5 sm:gap-3 pt-1">
+            <div class="bg-cream rounded-2xl p-3 border border-goldSoft/25 shadow-sm">
+                <div id="cd-days" class="font-serif text-2xl sm:text-3xl font-semibold text-ink">00</div>
+                <div class="text-[10px] uppercase tracking-wider text-inkLight mt-0.5">Hari</div>
+            </div>
+            <div class="bg-cream rounded-2xl p-3 border border-goldSoft/25 shadow-sm">
+                <div id="cd-hours" class="font-serif text-2xl sm:text-3xl font-semibold text-ink">00</div>
+                <div class="text-[10px] uppercase tracking-wider text-inkLight mt-0.5">Jam</div>
+            </div>
+            <div class="bg-cream rounded-2xl p-3 border border-goldSoft/25 shadow-sm">
+                <div id="cd-minutes" class="font-serif text-2xl sm:text-3xl font-semibold text-ink">00</div>
+                <div class="text-[10px] uppercase tracking-wider text-inkLight mt-0.5">Menit</div>
+            </div>
+            <div class="bg-cream rounded-2xl p-3 border border-goldSoft/25 shadow-sm">
+                <div id="cd-seconds" class="font-serif text-2xl sm:text-3xl font-semibold text-terracotta">00</div>
+                <div class="text-[10px] uppercase tracking-wider text-inkLight mt-0.5">Detik</div>
+            </div>
+        </div>
+
+        <div class="pt-3 space-y-2.5 border-t border-cream">
+            <p class="text-[11px] text-inkLight">Mau lihat kejutan lebih cepat?</p>
+            <a href="buket.html"
+                class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-roseDust text-white text-sm font-medium shadow-lg shadow-roseDust/30 hover:bg-terracotta transition active:scale-[0.98]">
+                <span>✨</span>
+                <span>Preview Saat Hari-H</span>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        window.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
+        window.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+
+        const TARGET_DATE_ISO = "2026-12-20T00:00:00+07:00";
+        const targetTime = new Date(TARGET_DATE_ISO).getTime();
+        let redirected = false;
+
+        function updateCountdown() {
+            const diff = targetTime - Date.now();
+
+            if (diff <= 0) {
+                document.getElementById("cd-days").textContent = "00";
+                document.getElementById("cd-hours").textContent = "00";
+                document.getElementById("cd-minutes").textContent = "00";
+                document.getElementById("cd-seconds").textContent = "00";
+
+                if (!redirected) {
+                    redirected = true;
+                    window.location.href = "buket.html";
+                }
+                return;
+            }
+
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((diff / (1000 * 60)) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+
+            document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+            document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+            document.getElementById("cd-minutes").textContent = String(m).padStart(2, "0");
+            document.getElementById("cd-seconds").textContent = String(s).padStart(2, "0");
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    </script>
+</body>
+
+</html>

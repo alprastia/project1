@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday Anggraita Lidianarulita ke-23</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF6F0',
+                        ink: '#3A322C',
+                        inkLight: '#6E6157',
+                        roseDust: '#D98A8C',
+                        roseSoft: '#F5E1E2',
+                        terracotta: '#C66D5E',
+                        sage: '#7E967E',
+                        goldSoft: '#C9A96E',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Poppins"', 'sans-serif'],
+                        hand: ['"Caveat"', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: #FAF6F0;
+            color: #3A322C;
+            background-image:
+                radial-gradient(#E6DDD1 0.8px, transparent 0.8px),
+                radial-gradient(#E6DDD1 0.8px, #FAF6F0 0.8px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+
+        /* Animasi Buket Bunga Sekuensial */
+        .bouquet-item {
+            transform-box: fill-box;
+            transform-origin: center center;
+            opacity: 0;
+            transform: scale(0.1) rotate(-8deg);
+        }
+        .bouquet-stem {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            opacity: 0;
+            transform: scaleY(0);
+        }
+        .bouquet-wrap {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            opacity: 0;
+            transform: translateY(24px) scale(0.94);
+        }
+
+        .animate-bouquet .b-stem {
+            animation: growStem 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--d, 0s);
+        }
+        .animate-bouquet .b-bloom {
+            animation: bloomIn 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            animation-delay: var(--d, 0s);
+        }
+        .animate-bouquet .b-wrap {
+            animation: wrapIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--d, 0s);
+        }
+
+        @keyframes growStem {
+            0% { opacity: 0; transform: scaleY(0); }
+            100% { opacity: 1; transform: scaleY(1); }
+        }
+        @keyframes bloomIn {
+            0% { opacity: 0; transform: scale(0.08) rotate(-14deg); }
+            70% { opacity: 1; transform: scale(1.06) rotate(2deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes wrapIn {
+            0% { opacity: 0; transform: translateY(26px) scale(0.92); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Medallion Teks di Tengah Buket */
+        .bouquet-medallion {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.86);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bouquet-medallion.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Kelopak Melayang */
+        .floating-petal {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0;
+            animation: petalDrift linear infinite;
+        }
+        @keyframes petalDrift {
+            0% { opacity: 0; transform: translateY(-20px) translateX(0) rotate(0deg); }
+            15% { opacity: 0.75; }
+            85% { opacity: 0.6; }
+            100% { opacity: 0; transform: translateY(105vh) translateX(var(--drift, 40px)) rotate(320deg); }
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased select-none h-[100dvh] flex flex-col items-center justify-between px-4 py-4 sm:py-6 relative">
+
+    <!-- Canvas Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Layer Kelopak Melayang -->
+    <div id="petals-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+    <!-- Header Kecil -->
+    <header class="text-center space-y-0.5 pt-1 relative z-20 shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-roseSoft/80 text-terracotta text-[11px] font-medium tracking-wide">
+            <span>🌸</span>
+            <span>20 Desember 2026</span>
+        </span>
+        <p class="font-hand text-2xl sm:text-3xl text-inkLight">Ada buket kecil buat kamu...</p>
+    </header>
+
+    <!-- Area Buket Bunga & Medallion (Fleksibel mengikuti tinggi layar tanpa overflow) -->
+    <main class="relative w-full max-w-[320px] sm:max-w-[370px] flex-1 min-h-0 flex items-center justify-center z-20 my-1">
+        <div class="relative w-full h-full max-h-[420px] flex items-center justify-center">
+            <svg id="bouquet-svg" viewBox="0 0 400 460" class="w-full h-full max-h-full object-contain overflow-visible drop-shadow-[0_14px_28px_rgba(58,50,44,0.08)]">
+                <defs>
+                    <linearGradient id="wrapBack" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#F2E6D8"/>
+                        <stop offset="100%" stop-color="#DFCBB3"/>
+                    </linearGradient>
+                    <linearGradient id="wrapFront" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#FAF2E8"/>
+                        <stop offset="100%" stop-color="#E5D3BE"/>
+                    </linearGradient>
+                    <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#C66D5E"/>
+                        <stop offset="50%" stop-color="#E39B9D"/>
+                        <stop offset="100%" stop-color="#C66D5E"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- 1. Kertas Pembungkus Belakang -->
+                <g class="bouquet-wrap b-wrap" style="--d: 4.1s;">
+                    <path d="M98,212 L154,116 L246,116 L302,212 L214,398 L186,398 Z" fill="url(#wrapBack)" stroke="#D4BEA3" stroke-width="1"/>
+                    <path d="M82,226 L132,144 L200,360 L166,372 Z" fill="#EFE2D2" stroke="#D4BEA3" stroke-width="1"/>
+                    <path d="M318,226 L268,144 L200,360 L234,372 Z" fill="#EFE2D2" stroke="#D4BEA3" stroke-width="1"/>
+                </g>
+
+                <!-- 2. Daun Eucalyptus Latar Belakang -->
+                <g class="bouquet-stem b-stem" style="--d: 0.7s;">
+                    <path d="M200,350 Q145,240 120,145" fill="none" stroke="#6E876E" stroke-width="2.5" stroke-linecap="round"/>
+                    <ellipse cx="144" cy="200" rx="16" ry="9" transform="rotate(-38 144 200)" fill="#7E967E"/>
+                    <ellipse cx="122" cy="150" rx="14" ry="8" transform="rotate(-25 122 150)" fill="#94AB94"/>
+                </g>
+                <g class="bouquet-stem b-stem" style="--d: 0.75s;">
+                    <path d="M200,350 Q255,240 280,145" fill="none" stroke="#6E876E" stroke-width="2.5" stroke-linecap="round"/>
+                    <ellipse cx="256" cy="200" rx="16" ry="9" transform="rotate(38 256 200)" fill="#7E967E"/>
+                    <ellipse cx="278" cy="150" rx="14" ry="8" transform="rotate(25 278 150)" fill="#94AB94"/>
+                </g>
+                <g class="bouquet-stem b-stem" style="--d: 0.8s;">
+                    <path d="M200,350 Q175,215 168,95" fill="none" stroke="#6E876E" stroke-width="2.5" stroke-linecap="round"/>
+                    <ellipse cx="176" cy="135" rx="15" ry="8" transform="rotate(-18 176 135)" fill="#7E967E"/>
+                    <ellipse cx="168" cy="100" rx="13" ry="7" transform="rotate(-10 168 100)" fill="#98AE98"/>
+                </g>
+                <g class="bouquet-stem b-stem" style="--d: 0.9s;">
+                    <path d="M200,350 Q225,215 236,96" fill="none" stroke="#6E876E" stroke-width="2.5" stroke-linecap="round"/>
+                    <ellipse cx="226" cy="135" rx="15" ry="8" transform="rotate(18 226 135)" fill="#7E967E"/>
+                    <ellipse cx="236" cy="102" rx="13" ry="7" transform="rotate(12 236 102)" fill="#98AE98"/>
+                </g>
+
+                <!-- 3. Tangkai Bunga Utama (Tengah) -->
+                <g class="bouquet-stem b-stem" style="--d: 0.1s;">
+                    <path d="M200,355 L200,192" stroke="#6E876E" stroke-width="4" stroke-linecap="round"/>
+                </g>
+
+                <!-- 4. BUNGA #1: Mawar Dusty Rose Utama di Tengah -->
+                <g class="bouquet-item b-bloom" style="--d: 0.35s;">
+                    <g transform="translate(200, 185)">
+                        <circle cx="0" cy="0" r="36" fill="#D98A8C"/>
+                        <path d="M-26,-8 C-28,-30 2,-36 18,-22 C36,-8 30,24 6,30 C-18,36 -34,12 -26,-8 Z" fill="#E39B9D"/>
+                        <path d="M-18,-5 C-18,-20 4,-24 14,-14 C24,-4 20,16 4,20 C-12,24 -24,10 -18,-5 Z" fill="#C66D5E" opacity="0.85"/>
+                        <path d="M-10,-2 C-10,-12 2,-14 8,-8 C14,-2 12,10 2,12 C-8,14 -14,6 -10,-2 Z" fill="#F0B7B9"/>
+                        <circle cx="1" cy="1" r="5" fill="#B55C4E"/>
+                    </g>
+                </g>
+
+                <!-- 5. BUNGA #2: Peony Blush Pink (Kiri Tengah) -->
+                <g class="bouquet-item b-bloom" style="--d: 1.05s;">
+                    <g transform="translate(132, 188)">
+                        <circle cx="-14" cy="-8" r="18" fill="#F2CFD0"/>
+                        <circle cx="14" cy="-10" r="17" fill="#F5DADC"/>
+                        <circle cx="-10" cy="14" r="17" fill="#EBBDC0"/>
+                        <circle cx="12" cy="13" r="18" fill="#F2CFD0"/>
+                        <circle cx="0" cy="0" r="20" fill="#E8A8AA"/>
+                        <circle cx="0" cy="0" r="9" fill="#C9A96E" opacity="0.85"/>
+                        <circle cx="-3" cy="-2" r="2" fill="#FFF8E7"/>
+                        <circle cx="3" cy="-1" r="2" fill="#FFF8E7"/>
+                        <circle cx="0" cy="3" r="2" fill="#FFF8E7"/>
+                    </g>
+                </g>
+
+                <!-- 6. BUNGA #3: Tulip Terracotta (Kanan Tengah) -->
+                <g class="bouquet-item b-bloom" style="--d: 1.45s;">
+                    <g transform="translate(268, 182) rotate(14)">
+                        <path d="M-18,16 C-26,-6 -12,-28 -4,-10 C0,-28 8,-28 10,-10 C18,-28 28,-6 18,16 C12,28 -12,28 -18,16 Z" fill="#C66D5E"/>
+                        <path d="M-11,16 C-16,-2 -6,-18 0,-26 C6,-18 16,-2 11,16 C6,24 -6,24 -11,16 Z" fill="#DC8373"/>
+                    </g>
+                </g>
+
+                <!-- 7. BUNGA #4: Daisy Putih (Atas Kiri) -->
+                <g class="bouquet-item b-bloom" style="--d: 1.85s;">
+                    <g transform="translate(152, 128)">
+                        <ellipse cx="0" cy="-17" rx="6" ry="12" fill="#FFFFFF"/>
+                        <ellipse cx="0" cy="17" rx="6" ry="12" fill="#FFFFFF"/>
+                        <ellipse cx="-17" cy="0" rx="12" ry="6" fill="#FFFFFF"/>
+                        <ellipse cx="17" cy="0" rx="12" ry="6" fill="#FFFFFF"/>
+                        <ellipse cx="-12" cy="-12" rx="6" ry="12" transform="rotate(-45 -12 -12)" fill="#FAF6F0"/>
+                        <ellipse cx="12" cy="-12" rx="6" ry="12" transform="rotate(45 12 -12)" fill="#FAF6F0"/>
+                        <ellipse cx="-12" cy="12" rx="6" ry="12" transform="rotate(45 -12 12)" fill="#FAF6F0"/>
+                        <ellipse cx="12" cy="12" rx="6" ry="12" transform="rotate(-45 12 12)" fill="#FAF6F0"/>
+                        <circle cx="0" cy="0" r="8" fill="#E8C27A"/>
+                    </g>
+                </g>
+
+                <!-- 8. BUNGA #5: Peony Blush Besar (Atas Kanan) -->
+                <g class="bouquet-item b-bloom" style="--d: 2.2s;">
+                    <g transform="translate(248, 124)">
+                        <circle cx="-12" cy="-8" r="15" fill="#F2CFD0"/>
+                        <circle cx="12" cy="-6" r="15" fill="#F7E1E2"/>
+                        <circle cx="-8" cy="12" r="15" fill="#E6B2B5"/>
+                        <circle cx="10" cy="10" r="15" fill="#F2CFD0"/>
+                        <circle cx="0" cy="0" r="16" fill="#D98A8C"/>
+                        <circle cx="0" cy="0" r="7" fill="#C9A96E"/>
+                    </g>
+                </g>
+
+                <!-- 9. BUNGA #6: Lavender Ungu Lembut -->
+                <g class="bouquet-item b-bloom" style="--d: 2.55s;">
+                    <g transform="translate(106, 152) rotate(-28)">
+                        <path d="M0,45 L0,-18" stroke="#7E967E" stroke-width="2" stroke-linecap="round"/>
+                        <ellipse cx="0" cy="-18" rx="4" ry="6" fill="#B39EC7"/>
+                        <ellipse cx="-5" cy="-8" rx="4" ry="6" fill="#A28BB8"/>
+                        <ellipse cx="5" cy="-8" rx="4" ry="6" fill="#BFAAD2"/>
+                        <ellipse cx="-5" cy="4" rx="4" ry="6" fill="#B39EC7"/>
+                        <ellipse cx="5" cy="4" rx="4" ry="6" fill="#A28BB8"/>
+                    </g>
+                    <g transform="translate(292, 146) rotate(26)">
+                        <path d="M0,45 L0,-18" stroke="#7E967E" stroke-width="2" stroke-linecap="round"/>
+                        <ellipse cx="0" cy="-18" rx="4" ry="6" fill="#B39EC7"/>
+                        <ellipse cx="-5" cy="-8" rx="4" ry="6" fill="#A28BB8"/>
+                        <ellipse cx="5" cy="-8" rx="4" ry="6" fill="#BFAAD2"/>
+                        <ellipse cx="-5" cy="4" rx="4" ry="6" fill="#B39EC7"/>
+                        <ellipse cx="5" cy="4" rx="4" ry="6" fill="#A28BB8"/>
+                    </g>
+                </g>
+
+                <!-- 10. BUNGA #7: Tulip (Kiri Bawah) & Daisy (Kanan Bawah) -->
+                <g class="bouquet-item b-bloom" style="--d: 2.9s;">
+                    <g transform="translate(116, 232) rotate(-20) scale(0.88)">
+                        <path d="M-18,16 C-26,-6 -12,-28 -4,-10 C0,-28 8,-28 10,-10 C18,-28 28,-6 18,16 C12,28 -12,28 -18,16 Z" fill="#C66D5E"/>
+                        <path d="M-11,16 C-16,-2 -6,-18 0,-26 C6,-18 16,-2 11,16 C6,24 -6,24 -11,16 Z" fill="#E39282"/>
+                    </g>
+                    <g transform="translate(284, 232) scale(0.85)">
+                        <ellipse cx="0" cy="-16" rx="5.5" ry="11" fill="#FFFFFF"/>
+                        <ellipse cx="0" cy="16" rx="5.5" ry="11" fill="#FFFFFF"/>
+                        <ellipse cx="-16" cy="0" rx="11" ry="5.5" fill="#FFFFFF"/>
+                        <ellipse cx="16" cy="0" rx="11" ry="5.5" fill="#FFFFFF"/>
+                        <ellipse cx="-11" cy="-11" rx="5.5" ry="11" transform="rotate(-45 -11 -11)" fill="#FAF6F0"/>
+                        <ellipse cx="11" cy="-11" rx="5.5" ry="11" transform="rotate(45 11 -11)" fill="#FAF6F0"/>
+                        <ellipse cx="-11" cy="11" rx="5.5" ry="11" transform="rotate(45 -11 11)" fill="#FAF6F0"/>
+                        <ellipse cx="11" cy="11" rx="5.5" ry="11" transform="rotate(-45 11 11)" fill="#FAF6F0"/>
+                        <circle cx="0" cy="0" r="7" fill="#E8C27A"/>
+                    </g>
+                </g>
+
+                <!-- 11. BUNGA #8: Mawar Puncak (Tengah Atas) -->
+                <g class="bouquet-item b-bloom" style="--d: 3.25s;">
+                    <g transform="translate(200, 102) scale(0.8)">
+                        <circle cx="0" cy="0" r="30" fill="#D98A8C"/>
+                        <path d="M-20,-6 C-22,-22 2,-28 14,-16 C28,-4 22,18 4,22 C-14,26 -26,8 -20,-6 Z" fill="#F0B7B9"/>
+                        <circle cx="0" cy="0" r="10" fill="#C66D5E" opacity="0.8"/>
+                        <circle cx="0" cy="0" r="4" fill="#FAF6F0"/>
+                    </g>
+                </g>
+
+                <!-- 12. Butiran Baby's Breath -->
+                <g class="bouquet-item b-bloom" style="--d: 3.65s;">
+                    <circle cx="176" cy="154" r="4.5" fill="#FFFFFF"/>
+                    <circle cx="183" cy="148" r="3" fill="#FFFFFF"/>
+                    <circle cx="225" cy="150" r="4.5" fill="#FFFFFF"/>
+                    <circle cx="218" cy="142" r="3" fill="#FFFFFF"/>
+                    <circle cx="144" cy="222" r="4" fill="#FFFFFF"/>
+                    <circle cx="152" cy="216" r="3" fill="#FFFFFF"/>
+                    <circle cx="256" cy="220" r="4" fill="#FFFFFF"/>
+                    <circle cx="249" cy="212" r="3" fill="#FFFFFF"/>
+                    <circle cx="200" cy="132" r="3.5" fill="#FFFFFF"/>
+                </g>
+
+                <!-- 13. Kertas Pembungkus Depan & Pita Satin -->
+                <g class="bouquet-wrap b-wrap" style="--d: 4.35s;">
+                    <path d="M104,242 L192,415 L210,415 L146,248 Q122,238 104,242 Z" fill="url(#wrapFront)" stroke="#D4BEA3" stroke-width="1"/>
+                    <path d="M296,242 L208,415 L190,415 L254,248 Q278,238 296,242 Z" fill="url(#wrapFront)" stroke="#D4BEA3" stroke-width="1"/>
+                    <path d="M174,368 L226,368 L216,445 Q200,455 184,445 Z" fill="#E6D5C0" stroke="#D1BA9F" stroke-width="1"/>
+                    <path d="M168,365 Q200,378 232,365 L234,376 Q200,389 166,376 Z" fill="url(#ribbonGrad)"/>
+                    <path d="M194,378 L174,424 L186,418 L194,432 L200,382 Z" fill="#D98A8C"/>
+                    <path d="M206,378 L226,424 L214,418 L206,432 L200,382 Z" fill="#C66D5E"/>
+                    <path d="M198,372 C172,348 152,374 176,386 C188,390 194,380 198,372 Z" fill="#E8A5A7"/>
+                    <path d="M202,372 C228,348 248,374 224,386 C212,390 206,380 202,372 Z" fill="#D98A8C"/>
+                    <circle cx="200" cy="373" r="6" fill="#C9A96E"/>
+                </g>
+            </svg>
+
+            <!-- MEDALLION TEKS DI TENGAH BUKET -->
+            <div id="bouquet-medallion" class="bouquet-medallion absolute top-[41%] left-1/2 z-20 w-[88%] max-w-[290px] px-4 py-3 rounded-2xl bg-[#FAF6F0]/90 backdrop-blur-md border border-goldSoft/60 shadow-[0_12px_32px_rgba(58,50,44,0.16)] text-center">
+                <p class="text-[10px] font-semibold uppercase tracking-[0.22em] text-terracotta">HAPPY BIRTHDAY</p>
+                <p class="font-serif text-[15px] sm:text-[18px] font-bold text-ink leading-snug tracking-tight mt-0.5">ANGGRAITA LIDIANARULITA</p>
+                <div class="flex items-center justify-center gap-2 mt-1">
+                    <span class="h-px w-6 bg-goldSoft/70"></span>
+                    <p class="font-serif italic text-xs sm:text-sm font-semibold text-roseDust tracking-wide">YANG KE 23</p>
+                    <span class="h-px w-6 bg-goldSoft/70"></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tombol Aksi ke File ke-3 (ucapan.html) -->
+    <footer class="w-full max-w-xs space-y-2 text-center pb-1 relative z-20 shrink-0">
+        <a href="surat.html" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-roseDust text-white text-sm font-medium shadow-lg shadow-roseDust/30 hover:bg-terracotta transition active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+            <span>Buka Amplop Surat</span>
+        </a>
+        <div class="flex items-center justify-center gap-4">
+            <button onclick="replayBouquet()" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium text-inkLight hover:text-ink transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span>Ulangi Animasi</span>
+            </button>
+            <a href="index.html" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium text-inkLight hover:text-ink transition">
+                <span>← Countdown</span>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        // Mencegah scroll lewat wheel atau touchmove
+        window.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
+        window.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+
+        let medallionTimer = null;
+        let sparkleTimer = null;
+
+        function startBouquetAnimation() {
+            const svg = document.getElementById("bouquet-svg");
+            const medallion = document.getElementById("bouquet-medallion");
+            if (!svg || !medallion) return;
+
+            clearTimeout(medallionTimer);
+            clearTimeout(sparkleTimer);
+
+            svg.classList.remove("animate-bouquet");
+            medallion.classList.remove("show");
+            void svg.offsetWidth;
+
+            svg.classList.add("animate-bouquet");
+
+            medallionTimer = setTimeout(() => {
+                medallion.classList.add("show");
+            }, 4700);
+
+            sparkleTimer = setTimeout(() => {
+                launchConfetti();
+                spawnFloatingPetals();
+            }, 5100);
+        }
+
+        function replayBouquet() {
+            document.getElementById("petals-layer").innerHTML = "";
+            startBouquetAnimation();
+        }
+
+        function spawnFloatingPetals() {
+            const layer = document.getElementById("petals-layer");
+            layer.innerHTML = "";
+            const colors = ["#F5E1E2", "#D98A8C", "#E8C27A", "#E5ECE5", "#FFFFFF"];
+            for (let i = 0; i < 16; i++) {
+                const petal = document.createElement("div");
+                petal.className = "floating-petal rounded-full";
+                const size = 6 + Math.random() * 8;
+                petal.style.width = `${size}px`;
+                petal.style.height = `${size * 0.65}px`;
+                petal.style.left = `${Math.random() * 100}%`;
+                petal.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                petal.style.setProperty("--drift", `${-40 + Math.random() * 80}px`);
+                petal.style.animationDuration = `${7 + Math.random() * 6}s`;
+                petal.style.animationDelay = `${Math.random() * 3}s`;
+                layer.appendChild(petal);
+            }
+        }
+
+        // Confetti Canvas
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+        let rafId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti() {
+            const colors = ["#D98A8C", "#C66D5E", "#7E967E", "#C9A96E", "#F5E1E2", "#FFFFFF"];
+            for (let i = 0; i < 65; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: -15 - Math.random() * 80,
+                    w: 6 + Math.random() * 6,
+                    h: 4 + Math.random() * 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vy: 2.5 + Math.random() * 3.2,
+                    vx: -1.5 + Math.random() * 3,
+                    angle: Math.random() * 360,
+                    spin: -4 + Math.random() * 8
+                });
+            }
+            if (!rafId) animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.y += p.vy;
+                p.x += p.vx;
+                p.angle += p.spin;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.angle * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+                if (p.y > canvas.height + 20) particles.splice(i, 1);
+            });
+            if (particles.length > 0) rafId = requestAnimationFrame(animateConfetti);
+            else { rafId = null; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+        }
+
+        window.addEventListener("load", () => {
+            startBouquetAnimation();
+        });
+    </script>
+</body>
+</html>
